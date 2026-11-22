@@ -26,7 +26,7 @@ import java.util.List;
 public class Robot{
   //Constants
   public static double DRIVER_FORWARD_HEADING = Math.PI;
-  public static Pose START_POSE_CORNER = new Pose(0, 0, 0);
+  public static Pose DEFAULT_START_POSE = new Pose(110, 132, 3 * Math.PI / 2);
 
   //Mechanisms, IMU, etc.
   public static Follower follower;
@@ -89,16 +89,21 @@ public class Robot{
 
     if(initialized){
       telemetry.addLine("Robot using previous initialization state");
+      telemetry.addData("Pose", pose);
       telemetry.addLine("Press LB+RB to re-initialize");
     }
     else{
       telemetry.addLine("Robot successfully initialized");
       telemetry.addLine("Press X for BLUE alliance, B for RED alliance");
-      if(gamepad.x){
+      if(gamepad.xWasPressed();){
         alliance = Alliance.BLUE;
       }
-      else if(gamepad.b){
+      else if(gamepad.bWasPressed();){
         alliance = Alliance.RED;
+      }
+      Pose startPose = toField(DEFAULT_START_POSE);
+      if(follower != null){
+        follower.setPose(startPose);
       }
     }
 
