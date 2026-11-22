@@ -11,10 +11,10 @@ import org.firstinspires.ftc.teamcode.utils.WeaverConfig;
 
 @TeleOp(name = "Main TeleOp", group = "Main")
 public class MainTeleOp extends TeleOpMode {
-  private static final double HIVE_CENTER_SPACING = 25.5;
-  private static final double SHOOT_Y = 28;
-  private static final Pose LEFT_HIVE_SHOOT_POSE = new Pose(72 - HIVE_CENTER_SPACING / 2, SHOOT_Y, 0);
-  private static final Pose RIGHT_HIVE_SHOOT_POSE = new Pose(72 + HIVE_CENTER_SPACING / 2, SHOOT_Y, 0);
+  private static final double HIVE_CENTER_SPACING = 96;
+  private static final double SHOOT_X = 82;
+  private static final Pose RIGHT_HIVE_SHOOT_POSE = new Pose(SHOOT_X, 70.75 + HIVE_CENTER_SPACING / 2, 0);
+  private static final Pose LEFT_HIVE_SHOOT_POSE = new Pose(SHOOT_X, 70.75 - HIVE_CENTER_SPACING / 2, 0);
   private static final double STICK_DEADBAND = 0.1;
 
   private final WeaverConfig weaverConfig = new WeaverConfig();

@@ -24,7 +24,7 @@ public final class ExampleAuto extends AutoOpMode {
 
         // Example of a "Tweak" - meant to be used for last-minute emergency tweaks to auto
         AutoBuilder.GoToCenter gtcConfig = new AutoBuilder.GoToCenter();
-        gtcConfig.endPose = new Pose(80, 72, Math.PI/2);
+        gtcConfig.endPose = new Pose(80, 70.75, Math.PI/2);
 
         Pose bottomRight = new Pose(100, 24, 3*Math.PI/2);
         Pose bottomRightCtrl = new Pose(140, 0, 3*Math.PI/2);
