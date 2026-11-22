@@ -48,7 +48,7 @@ public class Robot{
   public static Pose toField(Pose bluePose){
     PoseFactory factory = PoseFactory.radians();
     if(alliance == Alliance.RED){
-      factory = factory.mirrorX(72);
+      factory = factory.rotateAround(72, 72, Math.PI);
     }
     return factory.of(bluePose.x(), bluePose.y(), bluePose.heading());
   }
