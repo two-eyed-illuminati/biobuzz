@@ -87,6 +87,9 @@ public class Robot{
       init(hardwareMap, dsTelemetry);
     }
 
+    boolean bluePressed = gamepad.xWasPressed();
+    boolean redPressed = gamepad.bWasPressed();
+
     if(initialized){
       telemetry.addLine("Robot using previous initialization state");
       telemetry.addData("Pose", pose);
@@ -95,10 +98,10 @@ public class Robot{
     else{
       telemetry.addLine("Robot successfully initialized");
       telemetry.addLine("Press X for BLUE alliance, B for RED alliance");
-      if(gamepad.xWasPressed();){
+      if(bluePressed){
         alliance = Alliance.BLUE;
       }
-      else if(gamepad.bWasPressed();){
+      else if(redPressed){
         alliance = Alliance.RED;
       }
       Pose startPose = toField(DEFAULT_START_POSE);
