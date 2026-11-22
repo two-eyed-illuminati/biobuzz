@@ -11,7 +11,7 @@ import java.util.Arrays;
 import java.util.List;
 
 public final class WeaverConfig {
-  private static final double FIELD_SIZE = 144;
+  private static final double FIELD_SIZE = 141.5;
   private static final double HIVE_SUPPORT_SPACING = 49.46;
   private static final double HIVE_SUPPORT_LENGTH = 38.95;
   private static final double HIVE_SUPPORT_THICKNESS = 2;
