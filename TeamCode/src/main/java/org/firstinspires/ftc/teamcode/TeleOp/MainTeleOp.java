@@ -10,7 +10,7 @@ import org.firstinspires.ftc.teamcode.utils.Robot;
 import org.firstinspires.ftc.teamcode.utils.WeaverConfig;
 
 @TeleOp(name = "Main TeleOp", group = "Main")
-public class MainTeleOp extends TeleOpMode {r
+public class MainTeleOp extends TeleOpMode {
   private static final double HIVE_CENTER_SPACING = 96;
   private static final double SHOOT_X = 82;
   private static final Pose RIGHT_HIVE_SHOOT_POSE = new Pose(SHOOT_X, 70.75 + HIVE_CENTER_SPACING / 2, 0);
