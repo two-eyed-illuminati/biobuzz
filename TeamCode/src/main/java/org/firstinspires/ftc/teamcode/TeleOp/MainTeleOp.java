@@ -2,10 +2,14 @@ package org.firstinspires.ftc.teamcode.TeleOp;
 
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
+import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.util.RobotLog;
+import com.skeletonarmy.marrow.weaver.PathRoute;
 import com.skeletonarmy.marrow.weaver.PedroPathingConverter;
 import com.skeletonarmy.marrow.weaver.Weaver;
 
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.utils.Robot;
 import org.firstinspires.ftc.teamcode.utils.WeaverConfig;
 
@@ -59,12 +63,18 @@ public class MainTeleOp extends TeleOpMode {
   }
 
   private void startAutoDrive(Pose blueTarget) {
-    Robot.follower.follow(PedroPathingConverter.toPath(
-      Weaver.builder()
-        .start(PedroPathingConverter.toPoint(Robot.follower.pose()))
-        .end(PedroPathingConverter.toPoint(Robot.toField(blueTarget)))
-        .obstacles(weaverConfig.obstacles)
-        .build()));
+    Pose start = Robot.follower.pose();
+    PathRoute route = Weaver.builder()
+      .start(PedroPathingConverter.toPoint(start))
+      .end(PedroPathingConverter.toPoint(Robot.toField(blueTarget)))
+      .obstacles(weaverConfig.obstacles)
+      .build()
+      .getPath();
+    double forwardTurn = AngleUnit.normalizeRadians(route.getHeading(0) - start.heading());
+    boolean reversed = Math.abs(forwardTurn) > Math.PI / 2;
+
+    Path path = PedroPathingConverter.toPath(route);
+    Robot.follower.follow(reversed ? path.reverseTangent() : path);
     autoDriving = true;
     leftStickOverrideReady = false;
     rightStickOverrideReady = false;
