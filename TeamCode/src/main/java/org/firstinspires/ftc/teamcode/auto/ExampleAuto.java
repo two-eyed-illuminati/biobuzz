@@ -9,7 +9,6 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
-import org.firstinspires.ftc.teamcode.auto.utils.AutoBuilder;
 import org.firstinspires.ftc.teamcode.auto.utils.AutoOpMode;
 import org.firstinspires.ftc.teamcode.utils.Robot;
 
@@ -34,12 +33,11 @@ public final class ExampleAuto extends AutoOpMode {
 
         Pose end = new Pose(90, 110, Math.PI);
 
-        return new AutoBuilder(follower)
-                .startAt(start)
-                .followPath(
-                        through(
-                                start, bottomRight, bottomLeft, topLeft, end
-                        ).linear(start, topLeft)
-                );
+        AutoBuilder builder = new AutoBuilder(follower).startAt(start);
+        return builder.then(builder.drive(
+                through(
+                        start, bottomRight, bottomLeft, topLeft, end
+                ).linear(start, topLeft)
+        ));
     }
 }

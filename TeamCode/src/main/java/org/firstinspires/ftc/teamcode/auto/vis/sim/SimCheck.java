@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.auto.utils.sim;
+package org.firstinspires.ftc.teamcode.auto.vis.sim;
 
 import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.api.Paths.line;
@@ -7,8 +7,8 @@ import static com.pedropathing.api.Paths.path;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 
-import org.firstinspires.ftc.teamcode.auto.utils.AutoBuilder;
-import org.firstinspires.ftc.teamcode.auto.utils.ExportAutoPath;
+import org.firstinspires.ftc.teamcode.auto.AutoBuilder;
+import org.firstinspires.ftc.teamcode.auto.vis.ExportAutoPath;
 import org.firstinspires.ftc.teamcode.utils.pedro.Constants;
 
 import java.io.File;
@@ -51,7 +51,7 @@ public final class SimCheck {
     List<Path> paths = Arrays.asList(pathArray);
     if (args.length > 0) {
       AutoBuilder auto = new AutoBuilder().startAt(start);
-      for (Path path : paths) auto.followPath(path);
+      for (Path path : paths) auto.then(auto.drive(path));
       ExportAutoPath.export(auto, new File(args[0], id + ".pp"));
     }
     SimResult result = new PathSimulator(robot).simulate(start, paths);

@@ -2,7 +2,7 @@ package org.firstinspires.ftc.teamcode.TeleOp.testing;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.teamcode.TeleOp.TeleOpMode;
+import org.firstinspires.ftc.teamcode.TeleOp.utils.TeleOpMode;
 
 import org.firstinspires.ftc.teamcode.utils.Robot;
 

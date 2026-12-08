@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.TeleOp;
+package org.firstinspires.ftc.teamcode.TeleOp.utils;
 
 import com.pedropathing.ivy.Scheduler;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -8,7 +8,7 @@ import org.firstinspires.ftc.teamcode.utils.Robot;
 public abstract class TeleOpMode extends OpMode {
   @Override
   public final void init() {
-    Robot.init(hardwareMap, telemetry);
+    Robot.init(hardwareMap, telemetry, getClass().getSimpleName());
   }
 
   @Override
@@ -18,7 +18,7 @@ public abstract class TeleOpMode extends OpMode {
 
   @Override
   public final void loop() {
-    Robot.loop();
+    Robot.loop(gamepad1, gamepad2);
     onLoop();
     Robot.telemetry.update();
     Scheduler.execute();
@@ -26,9 +26,14 @@ public abstract class TeleOpMode extends OpMode {
 
   @Override
   public final void stop() {
+    onStop();
     Scheduler.reset();
+    Robot.closeRunLog();
   }
 
   protected void onLoop() {
+  }
+
+  protected void onStop() {
   }
 }

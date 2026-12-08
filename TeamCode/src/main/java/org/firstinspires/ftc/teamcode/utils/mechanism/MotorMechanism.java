@@ -1,11 +1,13 @@
 package org.firstinspires.ftc.teamcode.utils.mechanism;
 
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 
 import org.firstinspires.ftc.teamcode.utils.Clamp;
 import org.firstinspires.ftc.teamcode.utils.Controller;
+import org.firstinspires.ftc.teamcode.utils.RobotBase;
 
-public class MotorMechanism extends Mechanism{
+public class MotorMechanism extends Mechanism implements VoltageDriven{
     public final DcMotorEx motor;
     public final double minEncoderPos;
     public final double maxEncoderPos;
@@ -17,7 +19,7 @@ public class MotorMechanism extends Mechanism{
     }
 
     /**
-     * @param motor the motor to be controlled (make sure desired settings are applied e.g. RUN_TO_POSITION, zero power behavior, etc.)
+     * @param motor the motor to be controlled (the constructor sets the run mode; apply other settings e.g. direction, zero power behavior, etc.)
      * @param minPos the minimum position in whatever units
      * @param maxPos the maximum position in units
      * @param minEncoderPos the minimum position in encoder pulses
@@ -35,20 +37,47 @@ public class MotorMechanism extends Mechanism{
         this.motor = motor;
         this.minEncoderPos = minEncoderPos;
         this.maxEncoderPos = maxEncoderPos;
+        if(controller == null) {
+            motor.setTargetPosition(motor.getCurrentPosition());
+            motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        }
+        else{
+            motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        }
+    }
+
+    public MotorMechanism(DcMotorEx motor, double minPos, double maxPos, double minEncoderPos, double maxEncoderPos, double maxVel){
+        this(motor, minPos, maxPos, minEncoderPos, maxEncoderPos, maxVel, null);
     }
 
     @Override
     public void setPos(double pos, double maxVel){
-        motor.setVelocity(Math.abs(((maxEncoderPos - minEncoderPos)/(maxPos - minPos))*maxVel));
-        double targetEncoderPos = Clamp.clamp(toEncoderPos(pos), minEncoderPos, maxEncoderPos);
-        if(!usingCustomController) {
-            motor.setTargetPosition((int) targetEncoderPos);
-        }
-        else{
-            motor.setPower(controller.getPower(motor.getCurrentPosition(), targetEncoderPos));
-        }
         targetPos = Clamp.clamp(pos, minPos, maxPos);
         targetVel = maxVel;
+        if(!usingCustomController) {
+            motor.setTargetPosition((int) Clamp.clamp(toEncoderPos(pos), minEncoderPos, maxEncoderPos));
+            motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            motor.setVelocity(Math.abs(((maxEncoderPos - minEncoderPos)/(maxPos - minPos))*maxVel));
+        }
+        else{
+            setVolts(controller.positionVolts(getPos(), getVel(), targetPos));
+        }
+    }
+
+    @Override
+    public void setVolts(double volts){
+        motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        motor.setPower(Controller.toPower(volts, RobotBase.batteryVolts()));
+    }
+
+    @Override
+    public double unitsPerTick(){
+        return Math.abs((maxPos - minPos)/(maxEncoderPos - minEncoderPos));
+    }
+
+    @Override
+    public void stopSoftwareControl(){
+        if(usingCustomController) motor.setPower(0);
     }
 
     @Override
