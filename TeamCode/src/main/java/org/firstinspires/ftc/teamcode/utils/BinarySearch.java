@@ -4,6 +4,10 @@ import java.util.function.Predicate;
 
 public class BinarySearch {
     public static double binarySearch(double lowerBound, double upperBound, Predicate<Double> condition) {
+        return binarySearch(lowerBound, upperBound, condition, 1e-2);
+    }
+
+    public static double binarySearch(double lowerBound, double upperBound, Predicate<Double> condition, double tolerance) {
         double left = lowerBound;
         double right = upperBound;
 
@@ -15,7 +19,7 @@ public class BinarySearch {
                 left = mid;
             }
         }
-        while (Math.abs(right - left) > 1e-2);
+        while (Math.abs(right - left) > tolerance);
 
         return (left + right) / 2.0;
     }
