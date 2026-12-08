@@ -30,6 +30,7 @@ import java.util.List;
 //A game subclass (Robot) registers itself and overrides the protected hooks below.
 public class RobotBase{
   public static Follower follower;
+  public static VelocityFilter velocityFilter;
   public static RecordingTelemetry telemetry;
   private static List<LynxModule> hubs = new ArrayList<>();
   private static List<VoltageSensor> voltageSensors = new ArrayList<>();
@@ -72,6 +73,7 @@ public class RobotBase{
     );
 
     follower = Constants.create(hardwareMap);
+    velocityFilter = new VelocityFilter();
     if(follower == null) {
       RobotLog.ii("RunLog", "no follower; only telemetry is logged");
     }
@@ -134,8 +136,9 @@ public class RobotBase{
     clearBulkCache();
     if (follower != null) {
       follower.update();
+      velocityFilter.update(follower.velocity(), System.nanoTime());
       pose = follower.pose();
-      runLog.sample(follower);
+      runLog.sample(follower, velocityFilter);
     }
     addLoopTelemetry();
     GamepadLog.record(telemetry, "gamepad1", gamepad1);

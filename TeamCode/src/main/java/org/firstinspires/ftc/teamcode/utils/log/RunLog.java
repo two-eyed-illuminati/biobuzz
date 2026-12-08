@@ -7,6 +7,8 @@ import com.pedropathing.math.Velocity;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.util.RobotLog;
 
+import org.firstinspires.ftc.teamcode.utils.VelocityFilter;
+
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -30,7 +32,8 @@ public final class RunLog {
   private static final double FLUSH_SECONDS = 0.5;
   private static final int MAX_LOGS = 50;
   private static final String[] COLUMNS = {
-      "t", "x", "y", "heading", "vx", "vy", "omega", "closestT", "mode", "pathIndex", "group", "debugMs"};
+      "t", "x", "y", "heading", "vx", "vy", "omega", "closestT", "mode", "pathIndex", "group", "debugMs",
+      "vxFiltered", "vyFiltered"};
 
   private final String name;
   private final File file;
@@ -74,7 +77,7 @@ public final class RunLog {
     }
   }
 
-  public void sample(Follower follower) {
+  public void sample(Follower follower, VelocityFilter velocityFilter) {
     if (out == null) return;
     Path path = follower.currentPath();
     if (path != null && path != lastPath) group++;
@@ -92,7 +95,8 @@ public final class RunLog {
         t, pose.x(), pose.y(), pose.heading(),
         velocity.vx, velocity.vy, velocity.omega,
         following ? follower.parametricCompletion() : 1.0,
-        follower.mode().ordinal(), following ? follower.pathIndex() : -1, group, debugMs};
+        follower.mode().ordinal(), following ? follower.pathIndex() : -1, group, debugMs,
+        velocityFilter.vx(), velocityFilter.vy()};
     StringBuilder line = new StringBuilder("[");
     for (int i = 0; i < row.length; i++) {
       if (i > 0) line.append(',');
