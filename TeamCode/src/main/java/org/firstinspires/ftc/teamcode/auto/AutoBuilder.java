@@ -9,7 +9,10 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
+import com.skeletonarmy.marrow.zones.Point;
+import com.skeletonarmy.marrow.zones.PolygonZone;
 import com.skeletonarmy.marrow.zones.Zone;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
 
 import org.firstinspires.ftc.teamcode.auto.utils.OptimizedPaths;
 import org.firstinspires.ftc.teamcode.auto.vis.AutoPlan;
@@ -19,29 +22,54 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class AutoBuilder {
-  //EXAMPLE MOVEMENT GoToCenter
-  
-  //First, a config class; this holds default values that the movement uses and can be overridden by individual auto op modes
-  public static class GoToCenter {
-    public Pose endPose = CENTER;
+  public static class GoToSideFlower {
+    public Pose endPose = new Pose(118.56, 94.57, Math.toRadians(0));
+    public List<Zone> extraBlocks = new ArrayList<>();
   }
 
-  //Then, a general function; no parameters, infers config values from current pose and current state
-  public AutoBuilder goToCenter() {
-    GoToCenter config = new GoToCenter();
-    Pose facing180 = CENTER.withHeading(Math.PI);
-    //using .toField is !!VERY IMPORTANT!! It makes sure that it works on both blue and red alliance.
-    if (angleDistance(currentPose.heading(), Robot.toField(facing180).heading()) 
-        < angleDistance(currentPose.heading(), Robot.toField(CENTER).heading())) {
-      config.endPose = facing180;
-    }
-    return goToCenter(config);
+  public AutoBuilder goToSideFlower() {
+    GoToSideFlower config = new GoToSideFlower();
+    return goToSideFlower(config);
   }
 
-  //Finally, a specific function; takes in the config and actually adds the command
-  public AutoBuilder goToCenter(GoToCenter config) {
-    Pose end = Robot.toField(config.endPose);
-    return then(drive(line(currentPose, end).linear(currentPose, end)));
+  public AutoBuilder goToSideFlower(GoToSideFlower config) {
+    return optimizedPath(config.endPose, config.extraBlocks);
+  }
+
+  public static class GoToHiveFlower {
+    public Pose endPose = new Pose(94.57, 23.04, Math.toRadians(270));
+    public List<Zone> extraBlocks = new ArrayList<>();
+  }
+
+  public AutoBuilder goToHiveFlower() {
+    GoToHiveFlower config = new GoToHiveFlower();
+    return goToHiveFlower(config);
+  }
+
+  public AutoBuilder goToHiveFlower(GoToHiveFlower config) {
+    return optimizedPath(config.endPose, config.extraBlocks);
+  }
+
+  public static class IntakeFromFlower {
+    public double forwardDistance = 12.0;
+    public double intakeWaitTime = 1000.0;
+  }
+
+  public AutoBuilder intakeFromFlower() {
+    IntakeFromFlower config = new IntakeFromFlower();
+    return intakeFromFlower(config);
+  }
+
+  public AutoBuilder intakeFromFlower(IntakeFromFlower config) {
+    return then(drive(line(currentPose,
+      currentPose.compose(new Pose(config.forwardDistance, 0))
+    ).constant(currentPose.heading())
+    )).then(waitMs(config.intakeWaitTime)
+    ).then(drive(
+      line(currentPose,
+        currentPose.compose(new Pose(-config.forwardDistance, 0))
+      ).constant(currentPose.heading())
+      ));
   }
 
   //Boilerplate below
@@ -73,6 +101,18 @@ public class AutoBuilder {
     return advance(plan.add(command));
   }
 
+  public static Zone CENTERLINE_BLOCK = new PolygonZone(new Point(68, 70), 2, 140);
+
+  public AutoBuilder pathNextOutside() {
+    nextCommandBlocks.add(new PolygonZone(new Point(80, 70), 12, 2));
+    return this;
+  }
+
+  public AutoBuilder pathNextInside() {
+    nextCommandBlocks.add(new PolygonZone(new Point(120, 70), 24, 2));
+    return this;
+  }
+  
   // Optimize the shortest-time path to the pose
   public AutoBuilder optimizedPath(Pose bluePose) {
     return optimizedPath(bluePose, new ArrayList<>());
@@ -80,6 +120,7 @@ public class AutoBuilder {
 
   public AutoBuilder optimizedPath(Pose bluePose, List<Zone> extraBlueObstacles) {
     List<Zone> extraObstacles = new ArrayList<>();
+    extraObstacles.add(CENTERLINE_BLOCK);
     for (Zone obstacle : nextCommandBlocks) extraObstacles.add(Robot.toField(obstacle));
     nextCommandBlocks.clear();
     for (Zone obstacle : extraBlueObstacles) extraObstacles.add(Robot.toField(obstacle));

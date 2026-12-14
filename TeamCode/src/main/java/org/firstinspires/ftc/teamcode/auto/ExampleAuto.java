@@ -5,6 +5,16 @@ import static com.pedropathing.api.Paths.line;
 import static com.pedropathing.api.Paths.path;
 import static com.pedropathing.api.Paths.through;
 
+import com.skeletonarmy.marrow.weaver.PathConfig;
+import com.skeletonarmy.marrow.weaver.Weaver;
+import com.skeletonarmy.marrow.zones.CircleZone;
+import com.skeletonarmy.marrow.zones.Point;
+import com.skeletonarmy.marrow.zones.PolygonZone;
+import com.skeletonarmy.marrow.zones.Zone;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
+
+import java.util.Arrays;
+
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
@@ -19,25 +29,11 @@ public final class ExampleAuto extends AutoOpMode {
     }
 
     public static AutoBuilder createRoutine(Follower follower) {
-        Pose start = new Pose(110, 132, 3*Math.PI/2);
-
-        // Example of a "Tweak" - meant to be used for last-minute emergency tweaks to auto
-        AutoBuilder.GoToCenter gtcConfig = new AutoBuilder.GoToCenter();
-        gtcConfig.endPose = new Pose(80, 70.75, Math.PI/2);
-
-        Pose bottomRight = new Pose(100, 24, 3*Math.PI/2);
-        Pose bottomRightCtrl = new Pose(140, 0, 3*Math.PI/2);
-        Pose bottomLeft = new Pose(40, 32, 3*Math.PI/2);
-
-        Pose topLeft = new Pose(30, 95, Math.PI);
-
-        Pose end = new Pose(90, 110, Math.PI);
-
+        Pose start = new Pose(100, 132, 3*Math.PI/2);
+        
         AutoBuilder builder = new AutoBuilder(follower).startAt(start);
-        return builder.then(builder.drive(
-                through(
-                        start, bottomRight, bottomLeft, topLeft, end
-                ).linear(start, topLeft)
-        ));
+        return builder
+          .pathNextOutside().goToHiveFlower()
+          .intakeFromFlower();
     }
 }
