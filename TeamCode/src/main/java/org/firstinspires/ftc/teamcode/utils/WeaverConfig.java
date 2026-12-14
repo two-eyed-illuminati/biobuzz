@@ -11,14 +11,14 @@ import java.util.Arrays;
 import java.util.List;
 
 public final class WeaverConfig {
-  private static final double FIELD_SIZE = 141.5;
+  public static final double FIELD_SIZE = 141.5;
   private static final double HIVE_SUPPORT_SPACING = 49.46;
   private static final double HIVE_SUPPORT_LENGTH = 38.95;
   private static final double HIVE_SUPPORT_THICKNESS = 2;
   private static final double FLOWER_RADIUS = 3;
   private static final double FLOWER_CENTER_FROM_WALL = 4;
 
-  public final List<Zone> obstacles = Arrays.asList(
+  public static final List<Zone> FIELD_OBSTACLES = Arrays.asList(
     new PolygonZone(new Point(FIELD_SIZE / 2 - HIVE_SUPPORT_SPACING / 2, FIELD_SIZE / 2), HIVE_SUPPORT_THICKNESS, HIVE_SUPPORT_LENGTH),
     new PolygonZone(new Point(FIELD_SIZE / 2 + HIVE_SUPPORT_SPACING / 2, FIELD_SIZE / 2), HIVE_SUPPORT_THICKNESS, HIVE_SUPPORT_LENGTH),
     new CircleZone(new Point(48, FIELD_SIZE - FLOWER_CENTER_FROM_WALL), FLOWER_RADIUS),
@@ -27,10 +27,16 @@ public final class WeaverConfig {
     new CircleZone(new Point(96, FLOWER_CENTER_FROM_WALL), FLOWER_RADIUS)
   );
 
+  public static final PathConfig PATH_CONFIG = new PathConfig().intakeWidth(8.0);
+  public final List<Zone> obstacles = FIELD_OBSTACLES;
+
   public WeaverConfig() {
-    Weaver.setConfig(
-      new PathConfig()
-      .intakeWidth(8.0)
-    );
+    apply();
+  }
+
+  public static void apply() {
+    Weaver.setConfig(PATH_CONFIG);
+    System.out.println("WeaverConfig: " + PATH_CONFIG + ", field size=" + FIELD_SIZE
+      + ", field obstacles=" + FIELD_OBSTACLES.size());
   }
 }
