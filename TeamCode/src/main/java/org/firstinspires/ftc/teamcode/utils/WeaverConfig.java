@@ -16,7 +16,7 @@ public final class WeaverConfig {
   private static final double HIVE_SUPPORT_LENGTH = 38.95;
   private static final double HIVE_SUPPORT_THICKNESS = 2;
   private static final double FLOWER_RADIUS = 3;
-  private static final double FLOWER_CENTER_FROM_WALL = 4;
+  private static final double FLOWER_CENTER_FROM_WALL = 1;
 
   public static final List<Zone> FIELD_OBSTACLES = Arrays.asList(
     new PolygonZone(new Point(FIELD_SIZE / 2 - HIVE_SUPPORT_SPACING / 2, FIELD_SIZE / 2), HIVE_SUPPORT_THICKNESS, HIVE_SUPPORT_LENGTH),
@@ -27,7 +27,7 @@ public final class WeaverConfig {
     new CircleZone(new Point(96, FLOWER_CENTER_FROM_WALL), FLOWER_RADIUS)
   );
 
-  public static final PathConfig PATH_CONFIG = new PathConfig().intakeWidth(8.0);
+  public static final PathConfig PATH_CONFIG = new PathConfig().intakeWidth(8.0).clearance(2.0);
   public final List<Zone> obstacles = FIELD_OBSTACLES;
 
   public WeaverConfig() {
