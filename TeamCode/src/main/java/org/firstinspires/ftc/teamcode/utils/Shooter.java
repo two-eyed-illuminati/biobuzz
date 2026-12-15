@@ -1,22 +1,12 @@
 package org.firstinspires.ftc.teamcode.utils;
 
 import com.acmerobotics.dashboard.config.Config;
+import com.qualcomm.robotcore.util.RobotLog;
 
 import java.util.function.DoubleUnaryOperator;
 
 @Config
 public class Shooter{
-  //To be tuned
-  public static double PIVOT_FORWARD = 0; //in, pivot offset from robot center
-  public static double PIVOT_LEFT = 0; //in
-  public static double EXIT_LENGTH = 4; //in, pivot to exit along barrel
-  public static double EXIT_HEIGHT = 12; //in
-  public static double LAUNCH_ANGLE = Math.toRadians(50);
-  public static double SPEED_PER_RPM = 0.06; //in/s of exit speed per rpm
-  public static double MAX_RPM = 6000;
-  public static double DRAG = 0; //1/in, from the video fit
-  public static double LIFT = 0; //1/in, backspin lift from the video fit
-
   //Solver settings
   public static double G = 386.1; //in/s^2
   public static double T_MIN = 0.05; //s
@@ -27,20 +17,67 @@ public class Shooter{
   public static double AIM_TOL = 0.5; //in, allowed miss of the simulated shot
   public static int MAX_AIM_PASSES = 8;
   public static double SIM_DT = 0.005; //s
+  public static double RATE_STEP = 0.03; //s
 
   //Written by solve, for logs
-  public static String reason = null;
-  public static int passes = 0;
-  public static int aimPasses = 0;
-  public static double flightTime = Double.NaN;
+  public String reason = null;
+  public int passes = 0;
+  public int aimPasses = 0;
+  public double flightTime = Double.NaN;
+  public double flywheelLead = Double.NaN;
+  public double turretLead = Double.NaN;
+
+  private final ShooterConfig config;
+
+  public Shooter(ShooterConfig config){
+    this.config = config;
+    RobotLog.ii("Shooter", "%s", config);
+  }
+
+  /**
+   * Solves once per actuator, for where the robot will be when that actuator responds,
+   * assuming constant velocity. sampleAge is the time since vx and vy were measured.
+   * Returns {rpm, yaw, rpm per second, yaw rad per second}, or null with {@link #reason} set.
+   */
+  public double[] aim(double x, double y, double heading,
+                      double vx, double vy, double omega, double sampleAge,
+                      double aimX, double aimY, double aimZ){
+    flywheelLead = sampleAge + config.flywheelLead;
+    turretLead = sampleAge + config.turretLead;
+
+    double[][] flywheel = solveAhead(flywheelLead, x, y, heading, vx, vy, omega, aimX, aimY, aimZ);
+    if(flywheel == null) return null;
+    double[][] turret = solveAhead(turretLead, x, y, heading, vx, vy, omega, aimX, aimY, aimZ);
+    if(turret == null) return null;
+
+    return new double[]{
+        flywheel[0][0],
+        turret[0][1],
+        (flywheel[1][0] - flywheel[0][0]) / RATE_STEP,
+        wrap(turret[1][1] - turret[0][1]) / RATE_STEP};
+  }
+
+  //Returns the solutions at lead and at lead + RATE_STEP, or null if either fails
+  private double[][] solveAhead(double lead, double x, double y, double heading,
+                                double vx, double vy, double omega,
+                                double aimX, double aimY, double aimZ){
+    double[][] solutions = new double[2][];
+    for(int i = 0; i < solutions.length; i++){
+      double ahead = lead + i * RATE_STEP;
+      solutions[i] = solve(x + vx * ahead, y + vy * ahead, heading + omega * ahead,
+          vx, vy, omega, aimX, aimY, aimZ);
+      if(solutions[i] == null) return null;
+    }
+    return solutions;
+  }
 
   /**
    * Field frame, inches, radians, seconds. Returns {rpm, turret yaw relative to chassis},
    * or null with {@link #reason} set.
    */
-  public static double[] solve(double x, double y, double heading,
-                               double vx, double vy, double omega,
-                               double aimX, double aimY, double aimZ){
+  public double[] solve(double x, double y, double heading,
+                        double vx, double vy, double omega,
+                        double aimX, double aimY, double aimZ){
     passes = 0;
     double virtualX = aimX;
     double virtualY = aimY;
@@ -78,21 +115,21 @@ public class Shooter{
   }
 
   //Returns {x, y, z, t} of the ball when it has travelled as far as the aim point, or null if it never does
-  private static double[] simulate(double x, double y, double heading,
-                                   double vx, double vy, double omega,
-                                   double[] shot, double aimX, double aimY){
+  private double[] simulate(double x, double y, double heading,
+                            double vx, double vy, double omega,
+                            double[] shot, double aimX, double aimY){
     double turret = heading + shot[1];
     double forwardX = Math.cos(turret);
     double forwardY = Math.sin(turret);
-    double exitX = x + PIVOT_FORWARD * Math.cos(heading) - PIVOT_LEFT * Math.sin(heading) + EXIT_LENGTH * forwardX;
-    double exitY = y + PIVOT_FORWARD * Math.sin(heading) + PIVOT_LEFT * Math.cos(heading) + EXIT_LENGTH * forwardY;
-    double speed = shot[0] * SPEED_PER_RPM;
-    double horizontal = speed * Math.cos(LAUNCH_ANGLE);
+    double exitX = x + config.pivotForward * Math.cos(heading) - config.pivotLeft * Math.sin(heading) + config.exitLength * forwardX;
+    double exitY = y + config.pivotForward * Math.sin(heading) + config.pivotLeft * Math.cos(heading) + config.exitLength * forwardY;
+    double speed = shot[0] * config.speedPerRpm;
+    double horizontal = speed * Math.cos(config.launchAngle);
 
-    double[] state = {exitX, exitY, EXIT_HEIGHT,
+    double[] state = {exitX, exitY, config.exitHeight,
         vx - omega * (exitY - y) + horizontal * forwardX,
         vy + omega * (exitX - x) + horizontal * forwardY,
-        speed * Math.sin(LAUNCH_ANGLE)};
+        speed * Math.sin(config.launchAngle)};
     double range = Math.hypot(aimX - exitX, aimY - exitY);
     double towardX = (aimX - exitX) / range;
     double towardY = (aimY - exitY) / range;
@@ -117,36 +154,36 @@ public class Shooter{
   }
 
   //Advances state {x, y, z, vx, vy, vz} by dt with the derivative at slope
-  private static double[] step(double[] state, double[] slope, double dt, double forwardX, double forwardY){
+  private double[] step(double[] state, double[] slope, double dt, double forwardX, double forwardY){
     double vx = slope[3];
     double vy = slope[4];
     double vz = slope[5];
     double speed = Math.sqrt(vx * vx + vy * vy + vz * vz);
-    double ax = -speed * (DRAG * vx + LIFT * vz * forwardX);
-    double ay = -speed * (DRAG * vy + LIFT * vz * forwardY);
-    double az = -G - speed * (DRAG * vz - LIFT * (vx * forwardX + vy * forwardY));
+    double ax = -speed * (config.drag * vx + config.lift * vz * forwardX);
+    double ay = -speed * (config.drag * vy + config.lift * vz * forwardY);
+    double az = -G - speed * (config.drag * vz - config.lift * (vx * forwardX + vy * forwardY));
     return new double[]{
         state[0] + dt * vx, state[1] + dt * vy, state[2] + dt * vz,
         state[3] + dt * ax, state[4] + dt * ay, state[5] + dt * az};
   }
 
-  private static double[] solveVacuum(double x, double y, double heading,
-                                      double vx, double vy, double omega,
-                                      double aimX, double aimY, double aimZ){
+  private double[] solveVacuum(double x, double y, double heading,
+                               double vx, double vy, double omega,
+                               double aimX, double aimY, double aimZ){
     reason = null;
     flightTime = Double.NaN;
 
-    double pivotX = x + PIVOT_FORWARD * Math.cos(heading) - PIVOT_LEFT * Math.sin(heading);
-    double pivotY = y + PIVOT_FORWARD * Math.sin(heading) + PIVOT_LEFT * Math.cos(heading);
+    double pivotX = x + config.pivotForward * Math.cos(heading) - config.pivotLeft * Math.sin(heading);
+    double pivotY = y + config.pivotForward * Math.sin(heading) + config.pivotLeft * Math.cos(heading);
     double yaw = wrap(Math.atan2(aimY - pivotY, aimX - pivotX) - heading);
-    double dz = aimZ - EXIT_HEIGHT;
-    double tanLaunch = Math.tan(LAUNCH_ANGLE);
+    double dz = aimZ - config.exitHeight;
+    double tanLaunch = Math.tan(config.launchAngle);
     double lastYawChange = Double.NaN;
 
     for(int pass = 0; pass < MAX_PASSES; pass++){
       passes++;
-      double exitX = pivotX + EXIT_LENGTH * Math.cos(heading + yaw);
-      double exitY = pivotY + EXIT_LENGTH * Math.sin(heading + yaw);
+      double exitX = pivotX + config.exitLength * Math.cos(heading + yaw);
+      double exitY = pivotY + config.exitLength * Math.sin(heading + yaw);
       double exitVx = vx - omega * (exitY - y);
       double exitVy = vy + omega * (exitX - x);
       double dx = aimX - exitX;
@@ -169,10 +206,10 @@ public class Shooter{
       double shotY = wy.applyAsDouble(t);
       double shotZ = wz.applyAsDouble(t);
       double newYaw = wrap(Math.atan2(shotY, shotX) - heading);
-      double rpm = Math.sqrt(shotX * shotX + shotY * shotY + shotZ * shotZ) / SPEED_PER_RPM;
+      double rpm = Math.sqrt(shotX * shotX + shotY * shotY + shotZ * shotZ) / config.speedPerRpm;
 
-      if(rpm > MAX_RPM){
-        reason = String.format("rpm %.0f > MAX_RPM %.0f", rpm, MAX_RPM);
+      if(rpm > config.maxRpm){
+        reason = String.format("rpm %.0f > maxRpm %.0f", rpm, config.maxRpm);
         return null;
       }
 
