@@ -47,7 +47,7 @@ public class Shooter{
 
     double[][] flywheel = solveAhead(flywheelLead, x, y, heading, vx, vy, omega, aimX, aimY, aimZ);
     if(flywheel == null) return null;
-    double[][] turret = solveAhead(turretLead, x, y, heading, vx, vy, omega, aimX, aimY, aimZ);
+    double[][] turret = turretLead == flywheelLead ? flywheel : solveAhead(turretLead, x, y, heading, vx, vy, omega, aimX, aimY, aimZ);
     if(turret == null) return null;
 
     return new double[]{
@@ -78,6 +78,63 @@ public class Shooter{
   public double[] solve(double x, double y, double heading,
                         double vx, double vy, double omega,
                         double aimX, double aimY, double aimZ){
+    if(RATE_STEP <= 0 || !Double.isFinite(RATE_STEP)){
+      reason = "RATE_STEP must be positive and finite";
+      flightTime = Double.NaN;
+      return null;
+    }
+    Pivot pivot = new Pivot(x, y, heading, vx, vy, omega);
+    double[] initial = solveAtRate(pivot, 0, aimX, aimY, aimZ);
+    boolean centered = config.pivotForward == 0 && config.pivotLeft == 0;
+    boolean fixedPivot = vx == 0 && vy == 0 && (omega == 0 || centered);
+    if(initial == null || config.exitLength == 0 || fixedPivot){
+      return initial;
+    }
+
+    // Estimate field yaw rate from pivot-only shots before adding the barrel's tangential speed.
+    // Near the range limit only the earlier sample may be reachable.
+    for(int direction = 1; direction >= -1; direction -= 2){
+      double dt = direction * RATE_STEP;
+      Pivot nearbyPivot = new Pivot(x + vx * dt, y + vy * dt, heading + omega * dt, vx, vy, omega);
+      double[] nearby = solveAtRate(nearbyPivot, 0, aimX, aimY, aimZ);
+      if(nearby == null) continue;
+      double fieldRate = wrap(nearby[1] - initial[1] + omega * dt) / dt;
+      return solveAtRate(pivot, fieldRate, aimX, aimY, aimZ);
+    }
+    reason = "turret rate unavailable in both directions: " + reason;
+    return null;
+  }
+
+  private final class Pivot{
+    final double x, y, heading, vx, vy;
+
+    Pivot(double x, double y, double heading, double vx, double vy, double omega){
+      double dx = config.pivotForward * Math.cos(heading) - config.pivotLeft * Math.sin(heading);
+      double dy = config.pivotForward * Math.sin(heading) + config.pivotLeft * Math.cos(heading);
+      this.heading = heading;
+      this.x = x + dx;
+      this.y = y + dy;
+      this.vx = vx - omega * dy;
+      this.vy = vy + omega * dx;
+    }
+  }
+
+  private final class Release{
+    final double x, y, vx, vy, forwardX, forwardY;
+
+    Release(Pivot pivot, double yaw, double fieldRate){
+      forwardX = Math.cos(pivot.heading + yaw);
+      forwardY = Math.sin(pivot.heading + yaw);
+      double dx = config.exitLength * forwardX;
+      double dy = config.exitLength * forwardY;
+      x = pivot.x + dx;
+      y = pivot.y + dy;
+      vx = pivot.vx - fieldRate * dy;
+      vy = pivot.vy + fieldRate * dx;
+    }
+  }
+
+  private double[] solveAtRate(Pivot pivot, double fieldRate, double aimX, double aimY, double aimZ){
     passes = 0;
     double virtualX = aimX;
     double virtualY = aimY;
@@ -86,10 +143,10 @@ public class Shooter{
 
     //Aim the drag-free solution past the target by however far the dragged ball misses it
     for(aimPasses = 1; aimPasses <= MAX_AIM_PASSES; aimPasses++){
-      double[] shot = solveVacuum(x, y, heading, vx, vy, omega, virtualX, virtualY, virtualZ);
+      double[] shot = solveVacuum(pivot, fieldRate, virtualX, virtualY, virtualZ);
       if(shot == null) return null;
 
-      double[] ball = simulate(x, y, heading, vx, vy, omega, shot, aimX, aimY);
+      double[] ball = simulate(new Release(pivot, shot[1], fieldRate), shot[0], aimX, aimY);
       if(ball == null){
         flightTime = Double.NaN;
         reason = String.format("ball with drag does not reach the target distance at rpm %.0f", shot[0]);
@@ -115,20 +172,17 @@ public class Shooter{
   }
 
   //Returns {x, y, z, t} of the ball when it has travelled as far as the aim point, or null if it never does
-  private double[] simulate(double x, double y, double heading,
-                            double vx, double vy, double omega,
-                            double[] shot, double aimX, double aimY){
-    double turret = heading + shot[1];
-    double forwardX = Math.cos(turret);
-    double forwardY = Math.sin(turret);
-    double exitX = x + config.pivotForward * Math.cos(heading) - config.pivotLeft * Math.sin(heading) + config.exitLength * forwardX;
-    double exitY = y + config.pivotForward * Math.sin(heading) + config.pivotLeft * Math.cos(heading) + config.exitLength * forwardY;
-    double speed = shot[0] * config.speedPerRpm;
+  private double[] simulate(Release exit, double rpm, double aimX, double aimY){
+    double forwardX = exit.forwardX;
+    double forwardY = exit.forwardY;
+    double exitX = exit.x;
+    double exitY = exit.y;
+    double speed = rpm * config.speedPerRpm;
     double horizontal = speed * Math.cos(config.launchAngle);
 
     double[] state = {exitX, exitY, config.exitHeight,
-        vx - omega * (exitY - y) + horizontal * forwardX,
-        vy + omega * (exitX - x) + horizontal * forwardY,
+        exit.vx + horizontal * forwardX,
+        exit.vy + horizontal * forwardY,
         speed * Math.sin(config.launchAngle)};
     double range = Math.hypot(aimX - exitX, aimY - exitY);
     double towardX = (aimX - exitX) / range;
@@ -167,30 +221,24 @@ public class Shooter{
         state[3] + dt * ax, state[4] + dt * ay, state[5] + dt * az};
   }
 
-  private double[] solveVacuum(double x, double y, double heading,
-                               double vx, double vy, double omega,
+  private double[] solveVacuum(Pivot pivot, double fieldRate,
                                double aimX, double aimY, double aimZ){
     reason = null;
     flightTime = Double.NaN;
-
-    double pivotX = x + config.pivotForward * Math.cos(heading) - config.pivotLeft * Math.sin(heading);
-    double pivotY = y + config.pivotForward * Math.sin(heading) + config.pivotLeft * Math.cos(heading);
-    double yaw = wrap(Math.atan2(aimY - pivotY, aimX - pivotX) - heading);
+    double heading = pivot.heading;
+    double yaw = wrap(Math.atan2(aimY - pivot.y, aimX - pivot.x) - heading);
     double dz = aimZ - config.exitHeight;
     double tanLaunch = Math.tan(config.launchAngle);
     double lastYawChange = Double.NaN;
 
     for(int pass = 0; pass < MAX_PASSES; pass++){
       passes++;
-      double exitX = pivotX + config.exitLength * Math.cos(heading + yaw);
-      double exitY = pivotY + config.exitLength * Math.sin(heading + yaw);
-      double exitVx = vx - omega * (exitY - y);
-      double exitVy = vy + omega * (exitX - x);
-      double dx = aimX - exitX;
-      double dy = aimY - exitY;
+      Release exit = new Release(pivot, yaw, fieldRate);
+      double dx = aimX - exit.x;
+      double dy = aimY - exit.y;
 
-      DoubleUnaryOperator wx = t -> dx / t - exitVx;
-      DoubleUnaryOperator wy = t -> dy / t - exitVy;
+      DoubleUnaryOperator wx = t -> dx / t - exit.vx;
+      DoubleUnaryOperator wy = t -> dy / t - exit.vy;
       DoubleUnaryOperator wz = t -> (dz + 0.5 * G * t * t) / t;
       DoubleUnaryOperator f = t -> wz.applyAsDouble(t) - tanLaunch * Math.hypot(wx.applyAsDouble(t), wy.applyAsDouble(t));
 

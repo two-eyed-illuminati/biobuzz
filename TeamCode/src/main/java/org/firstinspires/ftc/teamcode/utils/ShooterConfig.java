@@ -4,9 +4,9 @@ import java.util.Locale;
 
 //The measured values of one physical shooter
 public class ShooterConfig{
-  public double pivotForward = 0; //in, pivot offset from robot center
+  public double pivotForward = 0; //in, pivot offset from the localizer tracking point
   public double pivotLeft = 0; //in
-  public double exitLength = 4; //in, pivot to exit along barrel
+  public double exitLength = 4; //in, horizontal projection from pivot to ball center at release
   public double exitHeight = 12; //in
   public double launchAngle = Math.toRadians(50);
   public double speedPerRpm = 0.06; //in/s of exit speed per rpm
