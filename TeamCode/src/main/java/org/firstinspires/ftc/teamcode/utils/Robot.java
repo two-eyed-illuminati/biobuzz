@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.utils;
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -50,7 +51,7 @@ public class Robot extends RobotBase{
 
       fullTransfer = new ContinuousMotorMechanism(new DualMotor(c_hub2.motor, e_hub2.motor, true), 1, 100000);
     }
-    //ex: shooter.setDirection(DcMotorSimple.Direction.REVERSE);
+    fullTransfer.motor.setDirection(DcMotorSimple.Direction.FORWARD);
     //A DualMotor built with motor2Reversed = true needs shooter.setDirection(FORWARD/REVERSE) here, or its motors will fight each other
     //Direction, Run Mode, etc. are reset by the FTC SDK every OpMode, so you must set it again even if the robot was initialized
   }
