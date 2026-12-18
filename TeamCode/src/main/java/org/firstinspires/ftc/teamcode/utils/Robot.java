@@ -48,7 +48,7 @@ public class Robot extends RobotBase{
       e_hub2 = new ContinuousMotorMechanism(hardwareMap.get(DcMotorEx.class, "m7"), 1, 100000);
       e_hub3 = new ContinuousMotorMechanism(hardwareMap.get(DcMotorEx.class, "m8"), 1, 100000);
 
-      fullTransfer = new ContinuousMotorMechanism(new DualMotor(c_hub2.motor, e_hub2.motor), 1, 100000);
+      fullTransfer = new ContinuousMotorMechanism(new DualMotor(c_hub2.motor, e_hub2.motor, true), 1, 100000);
     }
     //ex: shooter.setDirection(DcMotorSimple.Direction.REVERSE);
     //A DualMotor built with motor2Reversed = true needs shooter.setDirection(FORWARD/REVERSE) here, or its motors will fight each other
