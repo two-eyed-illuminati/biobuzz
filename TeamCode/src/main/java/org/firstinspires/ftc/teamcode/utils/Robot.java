@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode.utils;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.math.Pose;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -16,8 +18,7 @@ public class Robot extends RobotBase{
   public static Pose DEFAULT_START_POSE = new Pose(110, 132, 3 * Math.PI / 2);
   
   //Mechanisms
-  //ex: public static DcMotorEx shooter;
-  public static ContinuousMotorMechanism pollenShooter;
+  public static ContinuousMotorMechanism shooter;
 
   public static void init(HardwareMap hardwareMap, Telemetry dsTelemetry, String opModeName){
     register(new Robot());
@@ -27,11 +28,12 @@ public class Robot extends RobotBase{
   @Override
   protected void onInit(HardwareMap hardwareMap){
     if (!initialized){
-      //ex: shooter = hardwareMap.get(DcMotorEx.class, "shooter");
+      DcMotorEx shooterMotor = new DualMotor(hardwareMap.get(DcMotorEx.class, "outtake"), hardwareMap.get(DcMotorEx.class, "outtake2"), true);
+      shooter = new ContinuousMotorMechanism(shooterMotor, 360.0/28.0, 36000, new Controller(1.175, 0.0003528, 0.008316, 0.000));
       // DcMotorEx pollenShooterMotor = hardwareMap.get(DcMotorEx.class, "pollenShooter");
       // pollenShooter = new ContinuousMotorMechanism(pollenShooterMotor, 0, 0, new Controller(0, 0, 0));
     }
-    //ex: shooter.setDirection(DcMotorSimple.Direction.REVERSE);
+    shooter.motor.setDirection(DcMotorSimple.Direction.REVERSE);
     //A DualMotor built with motor2Reversed = true needs shooter.setDirection(FORWARD/REVERSE) here, or its motors will fight each other
     //Direction, Run Mode, etc. are reset by the FTC SDK every OpMode, so you must set it again even if the robot was initialized
   }
