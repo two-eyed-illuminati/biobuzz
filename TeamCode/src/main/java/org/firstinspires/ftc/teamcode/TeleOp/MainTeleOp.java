@@ -8,18 +8,27 @@ import com.qualcomm.robotcore.util.RobotLog;
 import com.skeletonarmy.marrow.weaver.PathRoute;
 import com.skeletonarmy.marrow.weaver.PedroPathingConverter;
 import com.skeletonarmy.marrow.weaver.Weaver;
+import com.skeletonarmy.marrow.zones.Point;
+import com.skeletonarmy.marrow.zones.PolygonZone;
+import com.skeletonarmy.marrow.zones.Zone;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.TeleOp.utils.TeleOpMode;
 import org.firstinspires.ftc.teamcode.utils.Robot;
 import org.firstinspires.ftc.teamcode.utils.WeaverConfig;
+import org.firstinspires.ftc.teamcode.utils.helpers.ZoneGoal;
 
 @TeleOp(name = "Main TeleOp", group = "Main")
 public class MainTeleOp extends TeleOpMode {
   private static final double HIVE_CENTER_SPACING = 96;
   private static final double SHOOT_X = 82;
-  private static final Pose RIGHT_HIVE_SHOOT_POSE = new Pose(SHOOT_X, 70.75 + HIVE_CENTER_SPACING / 2, 0);
-  private static final Pose LEFT_HIVE_SHOOT_POSE = new Pose(SHOOT_X, 70.75 - HIVE_CENTER_SPACING / 2, 0);
+  private static final double SHOOT_ZONE_WIDTH = 30;
+  private static final double SHOOT_ZONE_HEIGHT = 24;
+  private static final double STOP_DEPTH = 7;
+  private static final Zone RIGHT_HIVE_SHOOT_ZONE = new PolygonZone(
+    new Point(SHOOT_X, 70.75 + HIVE_CENTER_SPACING / 2), SHOOT_ZONE_WIDTH, SHOOT_ZONE_HEIGHT);
+  private static final Zone LEFT_HIVE_SHOOT_ZONE = new PolygonZone(
+    new Point(SHOOT_X, 70.75 - HIVE_CENTER_SPACING / 2), SHOOT_ZONE_WIDTH, SHOOT_ZONE_HEIGHT);
   private static final double STICK_DEADBAND = 0.1;
 
   private final WeaverConfig weaverConfig = new WeaverConfig();
@@ -31,11 +40,11 @@ public class MainTeleOp extends TeleOpMode {
   protected void onLoop() {
     if (gamepad1.xWasPressed()) {
       telemetry.addLine("Autodrive Left Triggered");
-      startAutoDrive(LEFT_HIVE_SHOOT_POSE);
+      startAutoDrive(LEFT_HIVE_SHOOT_ZONE);
     }
     if (gamepad1.bWasPressed()) {
       telemetry.addLine("Autodrive Right Triggered");
-      startAutoDrive(RIGHT_HIVE_SHOOT_POSE);
+      startAutoDrive(RIGHT_HIVE_SHOOT_ZONE);
     }
 
     boolean leftStickMoved = Math.abs(gamepad1.left_stick_x) > STICK_DEADBAND
@@ -63,11 +72,22 @@ public class MainTeleOp extends TeleOpMode {
     }
   }
 
-  private void startAutoDrive(Pose blueTarget) {
+  private void startAutoDrive(Zone blueZone) {
     Pose start = Robot.follower.pose();
+    Point startPoint = PedroPathingConverter.toPoint(start);
+    Zone zone = Robot.toField(blueZone);
+    if (zone.contains(startPoint)) {
+      RobotLog.ii("MainTeleOp", "Autodrive skipped: robot at %s is already in zone at %s", start, zone.getPosition());
+      return;
+    }
+    Point end = ZoneGoal.find(startPoint, zone, STOP_DEPTH);
+    if (end == null) {
+      RobotLog.ww("MainTeleOp", "Autodrive skipped: no point in zone at %s is reachable from %s", zone.getPosition(), start);
+      return;
+    }
     PathRoute route = Weaver.builder()
-      .start(PedroPathingConverter.toPoint(start))
-      .end(PedroPathingConverter.toPoint(Robot.toField(blueTarget)))
+      .start(startPoint)
+      .end(end)
       .obstacles(weaverConfig.obstacles)
       .build()
       .getPath();
