@@ -19,14 +19,14 @@ public class Robot extends RobotBase{
   
   //Mechanisms
   //ex: public static DcMotorEx shooter;
+  public static ContinuousMotorMechanism c_hub0;
   public static ContinuousMotorMechanism c_hub1;
   public static ContinuousMotorMechanism c_hub2;
   public static ContinuousMotorMechanism c_hub3;
-  public static ContinuousMotorMechanism c_hub4;
+  public static ContinuousMotorMechanism e_hub0;
   public static ContinuousMotorMechanism e_hub1;
   public static ContinuousMotorMechanism e_hub2;
   public static ContinuousMotorMechanism e_hub3;
-  public static ContinuousMotorMechanism e_hub4;
 
   public static void init(HardwareMap hardwareMap, Telemetry dsTelemetry, String opModeName){
     register(new Robot());
@@ -38,14 +38,14 @@ public class Robot extends RobotBase{
     if (!initialized){
       //ex: shooter = hardwareMap.get(DcMotorEx.class, "shooter");
       // DcMotorEx pollenShooterMotor = hardwareMap.get(DcMotorEx.class, "pollenShooter");
-      c_hub1 = new ContinuousMotorMechanism(hardwareMap.get(DcMotorEx.class, "m1"), 1, 100000);
-      c_hub2 = new ContinuousMotorMechanism(hardwareMap.get(DcMotorEx.class, "m2"), 1, 100000);
-      c_hub3 = new ContinuousMotorMechanism(hardwareMap.get(DcMotorEx.class, "m3"), 1, 100000);
-      c_hub4 = new ContinuousMotorMechanism(hardwareMap.get(DcMotorEx.class, "m4"), 1, 100000);
-      e_hub1 = new ContinuousMotorMechanism(hardwareMap.get(DcMotorEx.class, "m5"), 1, 100000);
-      e_hub2 = new ContinuousMotorMechanism(hardwareMap.get(DcMotorEx.class, "m6"), 1, 100000);
-      e_hub3 = new ContinuousMotorMechanism(hardwareMap.get(DcMotorEx.class, "m7"), 1, 100000);
-      e_hub4 = new ContinuousMotorMechanism(hardwareMap.get(DcMotorEx.class, "m8"), 1, 100000);
+      c_hub0 = new ContinuousMotorMechanism(hardwareMap.get(DcMotorEx.class, "m1"), 1, 100000);
+      c_hub1 = new ContinuousMotorMechanism(hardwareMap.get(DcMotorEx.class, "m2"), 1, 100000);
+      c_hub2 = new ContinuousMotorMechanism(hardwareMap.get(DcMotorEx.class, "m3"), 1, 100000);
+      c_hub3 = new ContinuousMotorMechanism(hardwareMap.get(DcMotorEx.class, "m4"), 1, 100000);
+      e_hub0 = new ContinuousMotorMechanism(hardwareMap.get(DcMotorEx.class, "m5"), 1, 100000);
+      e_hub1 = new ContinuousMotorMechanism(hardwareMap.get(DcMotorEx.class, "m6"), 1, 100000);
+      e_hub2 = new ContinuousMotorMechanism(hardwareMap.get(DcMotorEx.class, "m7"), 1, 100000);
+      e_hub3 = new ContinuousMotorMechanism(hardwareMap.get(DcMotorEx.class, "m8"), 1, 100000);
     }
     //ex: shooter.setDirection(DcMotorSimple.Direction.REVERSE);
     //A DualMotor built with motor2Reversed = true needs shooter.setDirection(FORWARD/REVERSE) here, or its motors will fight each other
