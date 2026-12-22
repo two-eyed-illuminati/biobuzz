@@ -2,11 +2,16 @@ package org.firstinspires.ftc.teamcode.utils;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.math.Pose;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.utils.helpers.Controller;
+import org.firstinspires.ftc.teamcode.utils.helpers.DualMotor;
 import org.firstinspires.ftc.teamcode.utils.helpers.RobotBase;
 import org.firstinspires.ftc.teamcode.utils.mechanism.ContinuousMotorMechanism;
+import org.firstinspires.ftc.teamcode.utils.mechanism.MotorMechanism;
 
 //Allow configuration variables to be tuned without pushing code
 //with FTC Dashboard (https://acmerobotics.github.io/ftc-dashboard/features#configuration-variables)
@@ -17,7 +22,15 @@ public class Robot extends RobotBase{
   public static Pose DEFAULT_START_POSE = new Pose(110, 132, 3 * Math.PI / 2);
   
   //Mechanisms
-  //ex: public static DcMotorEx shooter;
+  public static ContinuousMotorMechanism cHub0;
+  public static ContinuousMotorMechanism cHub1;
+  public static ContinuousMotorMechanism cHub2;
+  public static ContinuousMotorMechanism cHub3;
+  public static ContinuousMotorMechanism eHub0;
+  public static ContinuousMotorMechanism eHub1;
+  public static ContinuousMotorMechanism eHub2;
+  public static ContinuousMotorMechanism eHub3;
+  public static ContinuousMotorMechanism fullTransfer;
   public static ContinuousMotorMechanism pollenShooter;
 
   public static void init(HardwareMap hardwareMap, Telemetry dsTelemetry, String opModeName){
@@ -28,13 +41,16 @@ public class Robot extends RobotBase{
   @Override
   protected void onInit(HardwareMap hardwareMap){
     if (!initialized){
-      //ex: shooter = hardwareMap.get(DcMotorEx.class, "shooter");
-      // DcMotorEx pollenShooterMotor = hardwareMap.get(DcMotorEx.class, "pollenShooter");
-      // pollenShooter = new ContinuousMotorMechanism(pollenShooterMotor, 0, 0, new Controller(0, 0, 0));
     }
-    //ex: shooter.setDirection(DcMotorSimple.Direction.REVERSE);
-    //A DualMotor built with motor2Reversed = true needs shooter.setDirection(FORWARD/REVERSE) here, or its motors will fight each other
-    //Direction, Run Mode, etc. are reset by the FTC SDK every OpMode, so you must set it again even if the robot was initialized
+    cHub2 = new ContinuousMotorMechanism(hardwareMap.get(DcMotorEx.class, "m3"), 1, 100000);
+    cHub3 = new ContinuousMotorMechanism(hardwareMap.get(DcMotorEx.class, "m4"), 1, 100000);
+    eHub2 = new ContinuousMotorMechanism(hardwareMap.get(DcMotorEx.class, "m7"), 1, 100000);
+    eHub3 = new ContinuousMotorMechanism(hardwareMap.get(DcMotorEx.class, "m8"), 1, 100000);
+
+    fullTransfer = new ContinuousMotorMechanism(new DualMotor(cHub2.motor, eHub2.motor, true), 1, 100000);
+    fullTransfer.motor.setDirection(DcMotorSimple.Direction.REVERSE);
+
+    pollenShooter = new ContinuousMotorMechanism(cHub3.motor, 1, 100000, new Controller(1.022, 0.005027, 0.09810, 0.000, 0.007503));
   }
 
   @Override

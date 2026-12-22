@@ -17,6 +17,7 @@ import org.firstinspires.ftc.teamcode.TeleOp.utils.TeleOpMode;
 import org.firstinspires.ftc.teamcode.utils.Robot;
 import org.firstinspires.ftc.teamcode.utils.WeaverConfig;
 import org.firstinspires.ftc.teamcode.utils.helpers.ZoneGoal;
+import org.firstinspires.ftc.teamcode.utils.RobotBase.Alliance;
 
 @TeleOp(name = "Main TeleOp", group = "Main")
 public class MainTeleOp extends TeleOpMode {
@@ -35,6 +36,7 @@ public class MainTeleOp extends TeleOpMode {
   private boolean autoDriving = false;
   private boolean leftStickOverrideReady = false;
   private boolean rightStickOverrideReady = false;
+  private boolean pollenShooterRunning = false;
 
   @Override
   protected void onLoop() {
@@ -46,6 +48,19 @@ public class MainTeleOp extends TeleOpMode {
       telemetry.addLine("Autodrive Right Triggered");
       startAutoDrive(RIGHT_HIVE_SHOOT_ZONE);
     }
+    if (gamepad1.right_trigger > 0.8){
+      telemetry.addLine("Enable Full Transfer");
+      Robot.fullTransfer.motor.setPower(1);
+    }
+    else{
+      telemetry.addLine("Disable Full Transfer");
+      Robot.fullTransfer.motor.setPower(0);
+    }
+    if (gamepad1.leftTriggerWasPressed()){
+      telemetry.addLine("Toggle Pollen Shooter");
+      pollenShooterRunning = !pollenShooterRunning;
+    }
+    Robot.pollenShooter.setPos(pollenShooterRunning ? -1300 : 0);
 
     boolean leftStickMoved = Math.abs(gamepad1.left_stick_x) > STICK_DEADBAND
       || Math.abs(gamepad1.left_stick_y) > STICK_DEADBAND;
