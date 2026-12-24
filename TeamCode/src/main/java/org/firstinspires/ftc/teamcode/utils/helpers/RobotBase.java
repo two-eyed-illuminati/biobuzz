@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.utils;
+package org.firstinspires.ftc.teamcode.utils.helpers;
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.pedropathing.api.PoseFactory;
@@ -18,6 +18,7 @@ import com.skeletonarmy.marrow.zones.Zone;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.VoltageUnit;
+import org.firstinspires.ftc.teamcode.utils.VelocityFilter;
 import org.firstinspires.ftc.teamcode.utils.log.GamepadLog;
 import org.firstinspires.ftc.teamcode.utils.log.RecordingTelemetry;
 import org.firstinspires.ftc.teamcode.utils.log.RunLog;
@@ -146,11 +147,11 @@ public class RobotBase{
   }
 
   public static void finishLoop() {
-    telemetry.update();
     if (runLog != null) runLog.sampleIvy(true);
     Scheduler.execute();
     if (runLog != null) runLog.sampleIvy(false);
     if (runLog != null) runLog.sampleMechanisms();
+    telemetry.update();
   }
 
   private static void addLoopTelemetry(){
