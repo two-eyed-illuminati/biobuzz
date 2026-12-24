@@ -5,6 +5,7 @@ import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.utils.helpers.Controller;
@@ -12,6 +13,7 @@ import org.firstinspires.ftc.teamcode.utils.helpers.DualMotor;
 import org.firstinspires.ftc.teamcode.utils.helpers.RobotBase;
 import org.firstinspires.ftc.teamcode.utils.mechanism.ContinuousMotorMechanism;
 import org.firstinspires.ftc.teamcode.utils.mechanism.MotorMechanism;
+import org.firstinspires.ftc.teamcode.utils.mechanism.ServoMechanism;
 
 //Allow configuration variables to be tuned without pushing code
 //with FTC Dashboard (https://acmerobotics.github.io/ftc-dashboard/features#configuration-variables)
@@ -32,6 +34,7 @@ public class Robot extends RobotBase{
   public static ContinuousMotorMechanism eHub1;
   public static ContinuousMotorMechanism eHub2;
   public static ContinuousMotorMechanism eHub3;
+  public static ServoMechanism shotBlocker;
   public static ContinuousMotorMechanism fullTransfer;
   public static ContinuousMotorMechanism pollenShooter;
 
@@ -48,6 +51,8 @@ public class Robot extends RobotBase{
     cHub3 = new ContinuousMotorMechanism(hardwareMap.get(DcMotorEx.class, "m4"), 1, 100000);
     eHub2 = new ContinuousMotorMechanism(hardwareMap.get(DcMotorEx.class, "m7"), 1, 100000);
     eHub3 = new ContinuousMotorMechanism(hardwareMap.get(DcMotorEx.class, "m8"), 1, 100000);
+
+    shotBlocker = new ServoMechanism(hardwareMap.get(Servo.class, "blocker"), 0, 1, 0, 1, 115.0/60.0);
 
     fullTransfer = new ContinuousMotorMechanism(new DualMotor(cHub2.motor, eHub2.motor, true), 1, 100000);
     fullTransfer.motor.setDirection(DcMotorSimple.Direction.REVERSE);
