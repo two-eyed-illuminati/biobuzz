@@ -21,6 +21,8 @@ public class Robot extends RobotBase{
   public static double DRIVER_FORWARD_HEADING = Math.PI;
   public static Pose DEFAULT_START_POSE = new Pose(110, 132, 3 * Math.PI / 2);
   
+  private static final double POLLEN_DEGREES_PER_TICK = 360.0 / 28.0;
+
   //Mechanisms
   public static ContinuousMotorMechanism cHub0;
   public static ContinuousMotorMechanism cHub1;
@@ -50,7 +52,10 @@ public class Robot extends RobotBase{
     fullTransfer = new ContinuousMotorMechanism(new DualMotor(cHub2.motor, eHub2.motor, true), 1, 100000);
     fullTransfer.motor.setDirection(DcMotorSimple.Direction.REVERSE);
 
-    pollenShooter = new ContinuousMotorMechanism(cHub3.motor, 1, 100000, new Controller(1.022, 0.005027, 0.09810, 0.000, 0.007503));
+    // The original Pollen tune uses encoder ticks per second.
+    double scale = POLLEN_DEGREES_PER_TICK;
+    Controller pollenController = new Controller(1.022, 0.005027 / scale, 0.09810 / scale, 0, 0.007503 / scale);
+    pollenShooter = new ContinuousMotorMechanism(cHub3.motor, scale, 100000 * scale, pollenController);
   }
 
   @Override

@@ -59,7 +59,7 @@ public class MainTeleOp extends TeleOpMode {
       telemetry.addLine("Toggle Pollen Shooter");
       pollenShooterRunning = !pollenShooterRunning;
     }
-    Robot.pollenShooter.setPos(pollenShooterRunning ? -1300 : 0);
+    Robot.pollenShooter.setPos(pollenShooterRunning ? -1300 * Robot.pollenShooter.unitsPerTick() : 0);
 
     boolean leftStickMoved = Math.abs(gamepad1.left_stick_x) > STICK_DEADBAND
       || Math.abs(gamepad1.left_stick_y) > STICK_DEADBAND;
