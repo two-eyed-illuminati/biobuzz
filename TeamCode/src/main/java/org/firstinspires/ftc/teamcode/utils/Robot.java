@@ -23,8 +23,8 @@ public class Robot extends RobotBase{
   public static double DRIVER_FORWARD_HEADING = Math.PI;
   public static Pose DEFAULT_START_POSE = new Pose(110, 132, 3 * Math.PI / 2);
 
-  public static double SHOT_BLOCKER_OPEN = 0.9633;
-  public static double SHOT_BLOCKER_BLOCKING = 0.1998;
+  public static double SHOT_BLOCKER_OPEN = 0.9339;
+  public static double SHOT_BLOCKER_BLOCKING = 0.2629;
 
   //Mechanisms
   public static ContinuousMotorMechanism cHub0;
