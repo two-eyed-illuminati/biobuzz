@@ -7,9 +7,11 @@ import org.firstinspires.ftc.teamcode.utils.helpers.Clamp;
 import org.firstinspires.ftc.teamcode.utils.Robot;
 import org.firstinspires.ftc.teamcode.utils.mechanism.ContinuousMotorMechanism;
 import org.firstinspires.ftc.teamcode.utils.mechanism.Mechanism;
+import org.firstinspires.ftc.teamcode.utils.mechanism.ServoMechanism;
 
 //One instance per mechanism field in Robot; registered by TestRegistrar as "Test <field>"
 //Right stick Y moves the position (velocity for a continuous mechanism); dpad up/down doubles or halves the speed multiplier
+//A servo gets no command until the stick moves
 public class TestMechanismOpMode extends TeleOpMode {
   private static final double START_MULTIPLIER = 1.0 / 64;
   private static final double MAX_MULTIPLIER = 1;
@@ -19,6 +21,7 @@ public class TestMechanismOpMode extends TeleOpMode {
   private final ElapsedTime clock = new ElapsedTime();
   private Mechanism mechanism;
   private boolean continuous;
+  private boolean commanding;
   private double multiplier;
   private double target;
   private double lastSeconds;
@@ -37,13 +40,22 @@ public class TestMechanismOpMode extends TeleOpMode {
     changeMultiplier();
     double stick = -gamepad1.right_stick_y;
     double rate = Math.abs(stick) < STICK_DEADZONE ? 0 : stick * mechanism.maxVel * multiplier;
-    target = Clamp.clamp(target + rate * dt, mechanism.minPos, mechanism.maxPos);
-    mechanism.setPos(target);
+    if (!commanding && rate != 0) {
+      commanding = true;
+      RobotLog.i("[mechtest] %s first command from pos=%.3f", fieldName, target);
+    }
+    if (commanding) {
+      target = Clamp.clamp(target + rate * dt, mechanism.minPos, mechanism.maxPos);
+      mechanism.setPos(target);
+    }
 
     Robot.telemetry.addData("mechanism", fieldName);
     Robot.telemetry.addData("pos", mechanism.getPos());
     Robot.telemetry.addData(continuous ? "target vel" : "target pos", target);
     Robot.telemetry.addData("vel", mechanism.getVel());
+    if (mechanism instanceof ServoMechanism) {
+      Robot.telemetry.addData("servo position (0-1)", "%.4f", ((ServoMechanism) mechanism).servo.getPosition());
+    }
     Robot.telemetry.addData("multiplier", multiplier);
     Robot.telemetry.addData("battery", Robot.batteryVolts());
   }
@@ -64,6 +76,7 @@ public class TestMechanismOpMode extends TeleOpMode {
     }
     if (mechanism == null) throw new IllegalStateException("Robot." + fieldName + " is null; create it in Robot.onInit");
     continuous = mechanism instanceof ContinuousMotorMechanism;
+    commanding = !(mechanism instanceof ServoMechanism);
     multiplier = START_MULTIPLIER;
     target = continuous ? 0 : mechanism.getPos();
     clock.reset();
