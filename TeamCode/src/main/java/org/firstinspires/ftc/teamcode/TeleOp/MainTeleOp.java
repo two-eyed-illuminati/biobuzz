@@ -61,7 +61,7 @@ public class MainTeleOp extends TeleOpMode {
     }
     Robot.pollenShooter.setPos(-16714.28571429);
 
-    Robot.shotBlocker.setPos(pollenShooterRunning ? Robot.SHOT_BLOCKER_OPEN : Robot.SHOT_BLOCKER_OPEN);
+    Robot.shotBlocker.setPos(pollenShooterRunning ? Robot.SHOT_BLOCKER_OPEN : Robot.SHOT_BLOCKER_BLOCKING);
 
     boolean leftStickMoved = Math.abs(gamepad1.left_stick_x) > STICK_DEADBAND
       || Math.abs(gamepad1.left_stick_y) > STICK_DEADBAND;
