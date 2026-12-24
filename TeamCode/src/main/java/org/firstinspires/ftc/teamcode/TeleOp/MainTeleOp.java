@@ -59,7 +59,7 @@ public class MainTeleOp extends TeleOpMode {
       telemetry.addLine("Toggle Shooting");
       pollenShooterRunning = !pollenShooterRunning;
     }
-    Robot.pollenShooter.setPos(-1300);
+    Robot.pollenShooter.setPos(-16714.28571429);
 
     Robot.shotBlocker.setPos(pollenShooterRunning ? Robot.SHOT_BLOCKER_OPEN : Robot.SHOT_BLOCKER_OPEN);
 
