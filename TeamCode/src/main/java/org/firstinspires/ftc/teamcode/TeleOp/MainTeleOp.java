@@ -17,7 +17,6 @@ import org.firstinspires.ftc.teamcode.TeleOp.utils.TeleOpMode;
 import org.firstinspires.ftc.teamcode.utils.Robot;
 import org.firstinspires.ftc.teamcode.utils.WeaverConfig;
 import org.firstinspires.ftc.teamcode.utils.helpers.ZoneGoal;
-import org.firstinspires.ftc.teamcode.utils.RobotBase.Alliance;
 
 @TeleOp(name = "Main TeleOp", group = "Main")
 public class MainTeleOp extends TeleOpMode {
